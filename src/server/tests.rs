@@ -347,6 +347,7 @@ async fn api_errors_and_props_work_without_a_model() {
     );
     assert_eq!(props["default_generation_settings"]["n_ctx"], 128);
     assert_eq!(props["minnow"]["attention_backend"], "materialized");
+    assert_eq!(props["ui_agent"], false);
     let response = router
         .clone()
         .oneshot(
@@ -382,6 +383,22 @@ async fn external_ui_is_read_live_and_does_not_replace_api_errors() {
     std::fs::write(root.join("index.html"), "first").unwrap();
     Arc::get_mut(&mut app.info).unwrap().ui_dir = Some(root.clone());
     let router = router(app);
+    let response = router
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/props")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let (status, bytes) = body(response).await;
+    assert_eq!(status, StatusCode::OK);
+    let props: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(props["ui_agent"], true);
+    assert_eq!(props["cors_proxy_enabled"], false);
+
     for text in ["first", "updated"] {
         std::fs::write(root.join("index.html"), text).unwrap();
         let response = router

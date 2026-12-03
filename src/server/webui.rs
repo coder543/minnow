@@ -22,7 +22,7 @@ async fn props(State(app): State<App>) -> Json<Value> {
         "chat_template":app.codec.chat_template,"chat_template_caps":{"supports_tools":true,"supports_parallel_tool_calls":true},
         "bos_token":"","eos_token":"<|endoftext|>","build_info":concat!("minnow ",env!("CARGO_PKG_VERSION")),
         "is_sleeping":false,"endpoint_slots":true,"endpoint_props":false,"endpoint_metrics":false,
-        "webui":app.info.ui_dir.is_some(),"cors_proxy_enabled":false,
+        "webui":app.info.ui_dir.is_some(),"ui_agent":app.info.ui_dir.is_some(),"cors_proxy_enabled":false,
         "ui_settings":{"showMessageStats":true,"showToolCalls":true,"enableContinueGeneration":false},
         "default_generation_settings":{"id":0,"id_task":-1,"n_ctx":app.info.max_context,"speculative":false,"is_processing":false,"prompt":"",
             "params":{"n_predict":max_tokens,"max_tokens":max_tokens,"seed":o.seed.map_or(json!(-1), |seed| json!(seed)),"temperature":o.temperature,"top_k":o.top_k,"top_p":o.top_p,
